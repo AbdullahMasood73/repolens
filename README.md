@@ -36,7 +36,7 @@ flowchart LR
 ## Local Setup
 
 1. Create a Supabase project.
-2. Run `supabase/migrations/001_initial_schema.sql` in the Supabase SQL editor.
+2. Run the files in `supabase/migrations/` in order in the Supabase SQL editor.
 3. Copy `.env.example` to `.env.local` and fill in the values.
 4. Install and run:
 
@@ -65,7 +65,7 @@ Never expose `SUPABASE_SERVICE_ROLE_KEY` or `OPENAI_API_KEY` to the browser.
 
 ## Supabase Migration
 
-Run the migration once in the Supabase SQL editor. It enables pgvector, creates all tables and indexes, installs the `match_code_chunks` RPC, creates a profile trigger, and enables ownership-based RLS policies.
+Run each migration once, in order. The first enables pgvector, creates all tables and indexes, installs the `match_code_chunks` RPC, creates a profile trigger, and enables ownership-based RLS policies. The second keeps vector search accurate when many repositories share the index.
 
 ## How RAG Works
 

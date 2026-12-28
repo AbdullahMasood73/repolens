@@ -2,6 +2,10 @@
 
 RepoLens is a full-stack RAG application for developer onboarding. Paste a public GitHub repository URL, index its source code and documentation, and ask natural-language questions with citations to exact files and line ranges.
 
+![Asking RepoLens where authentication is handled](docs/demo.gif)
+
+*Recorded with a free local model (qwen2.5:3b), so answers from a larger model will be better. Full video: [docs/demo.mp4](docs/demo.mp4).*
+
 ## Features
 
 - Public GitHub repository indexing with optional token authentication

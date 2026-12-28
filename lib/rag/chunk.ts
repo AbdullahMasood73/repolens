@@ -15,6 +15,7 @@ export function chunkFileContent(content: string, path: string, language: string
   if (language === "markdown") {
     const starts = lines.flatMap((line, index) => /^#{1,4}\s/.test(line) ? [index] : []);
     if (starts.length > 1) {
+      if (lines.slice(0, starts[0]).some((line) => line.trim())) starts.unshift(0); // keep text before the first heading
       const chunks = starts.map((start, index) => makeChunk(lines, start, starts[index + 1] ?? lines.length));
       return chunks.flatMap((chunk) => chunk.endLine - chunk.startLine > 180
         ? chunkFileContent(chunk.content, path, "text").map((part) => ({

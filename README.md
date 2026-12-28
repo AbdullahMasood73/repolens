@@ -13,14 +13,6 @@ RepoLens is a full-stack RAG application for developer onboarding. Paste a publi
 - Supabase email/password auth, private workspaces, and complete RLS policies
 - Repository dashboard, status/progress UI, file search, chat history, and error states
 
-## Screenshots
-
-Add screenshots after running locally:
-
-- `docs/landing.png`
-- `docs/dashboard.png`
-- `docs/repository-chat.png`
-
 ## Tech Stack
 
 Next.js App Router, TypeScript, Tailwind CSS, shadcn-style UI primitives, Supabase Auth/Postgres/pgvector, OpenAI, Vercel AI SDK, Zod, React Hook Form, and GitHub REST/raw content APIs.
@@ -63,6 +55,7 @@ Open `http://localhost:3000`, create an account, and index a public repository s
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key used with RLS |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only key for indexing writes |
 | `OPENAI_API_KEY` | Server-only embeddings and chat key |
+| `OPENAI_BASE_URL` | Optional; any OpenAI-compatible server. The embedding model must return 1536 numbers |
 | `OPENAI_CHAT_MODEL` | Chat model, defaults to `gpt-4o-mini` |
 | `OPENAI_EMBEDDING_MODEL` | Embedding model, defaults to `text-embedding-3-small` |
 | `GITHUB_TOKEN` | Optional; raises GitHub API rate limits |
@@ -99,12 +92,7 @@ No fake core data is used. For a demo, sign up and index a real small public rep
 - Maximum 300 files and 200KB per file
 - Line-window code chunking is pragmatic rather than full AST parsing
 - Re-indexing preserves unchanged files but does not yet expose commit history or branch switching
-- Chat currently displays citations from saved completed answers; citations for the actively streaming answer appear after refresh
 
 ## Future Improvements
 
-Durable background jobs, private repository OAuth, AST-aware chunking, symbol graphs, multi-repository workspaces, commit-diff indexing, citation streaming, and team sharing.
-
-## Portfolio Note
-
-This project demonstrates RAG, vector search, embeddings, GitHub API integration, code chunking, citation-grounded generation, Supabase auth/RLS, and production-style full-stack engineering.
+Durable background jobs, private repository OAuth, AST-aware chunking, symbol graphs, multi-repository workspaces, commit-diff indexing, and team sharing.

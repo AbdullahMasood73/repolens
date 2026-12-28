@@ -1,6 +1,6 @@
-import { openai } from "@ai-sdk/openai";
 import { streamText } from "ai";
 import { NextResponse } from "next/server";
+import { openai } from "@/lib/openai";
 import { chunksToCitations, retrieveRelevantChunks } from "@/lib/rag/retrieve";
 import { createSupabaseAdminClient, requireUser } from "@/lib/supabase/server";
 
@@ -14,7 +14,11 @@ export async function POST(request: Request) {
     if (!repository) return NextResponse.json({ error: "Repository not found." }, { status: 404 });
     const admin = createSupabaseAdminClient();
     let activeSessionId = sessionId;
-    if (!activeSessionId) {
+    if (activeSessionId) {
+      // The admin client bypasses RLS, so check through the user's client that this chat is theirs.
+      const { data: session } = await supabase.from("chat_sessions").select("id").eq("id", activeSessionId).eq("repository_id", repositoryId).maybeSingle();
+      if (!session) return NextResponse.json({ error: "Chat not found." }, { status: 404 });
+    } else {
       const { data, error } = await admin.from("chat_sessions").insert({ user_id: user.id, repository_id: repositoryId, title: message.slice(0, 60) }).select("id").single();
       if (error || !data) throw error ?? new Error("Could not create chat.");
       activeSessionId = data.id;
@@ -31,7 +35,11 @@ export async function POST(request: Request) {
         await admin.from("chat_messages").insert({ session_id: activeSessionId, role: "assistant", content: text, citations });
       }
     });
-    return result.toTextStreamResponse({ headers: { "x-session-id": activeSessionId! } });
+    return result.toTextStreamResponse({ headers: {
+      "x-session-id": activeSessionId!,
+      // The UI shows four citations; sending only those keeps the header small.
+      "x-citations": encodeURIComponent(JSON.stringify(citations.slice(0, 4)))
+    } });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Chat failed." }, { status: 500 });
   }

@@ -17,4 +17,9 @@ describe("chunkFileContent", () => {
     assert.equal(chunks[0].startLine, 1);
     assert.equal(chunks[1].startLine, 3);
   });
+  it("keeps markdown text that comes before the first heading", () => {
+    const chunks = chunkFileContent(["intro text", "", "# First", "a", "## Second", ...Array(120).fill("x")].join("\n"), "README.md", "markdown");
+    assert.deepEqual(chunks.map((chunk) => chunk.startLine), [1, 3, 5]);
+    assert.match(chunks[0].content, /intro text/);
+  });
 });

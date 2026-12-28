@@ -35,7 +35,7 @@ export async function indexRepository(repositoryId: string, userId: string) {
         language,
         size_bytes: item.size ?? content.length,
         sha: item.sha,
-        content_hash: hash,
+        content_hash: null, // set once every chunk is saved, so a failed run is retried
         line_count: lines.length
       }, { onConflict: "repository_id,path" }).select("id").single();
       if (fileError || !file) throw new Error(`Could not save ${item.path}: ${fileError?.message}`);
@@ -58,6 +58,8 @@ export async function indexRepository(repositoryId: string, userId: string) {
         })));
         if (error) throw new Error(`Could not save chunks for ${item.path}: ${error.message}`);
       }
+      const { error: hashError } = await admin.from("code_files").update({ content_hash: hash }).eq("id", file.id);
+      if (hashError) throw new Error(`Could not finish ${item.path}: ${hashError.message}`);
       indexed++;
       await admin.from("repositories").update({ total_files: tree.length, indexed_files: indexed }).eq("id", repositoryId);
     }

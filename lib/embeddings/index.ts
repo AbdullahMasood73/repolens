@@ -1,6 +1,6 @@
 import "server-only";
 import { embed, embedMany } from "ai";
-import { openai } from "@ai-sdk/openai";
+import { openai } from "@/lib/openai";
 
 const modelName = process.env.OPENAI_EMBEDDING_MODEL ?? "text-embedding-3-small";
 
